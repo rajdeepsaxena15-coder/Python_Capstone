@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conversa AI | Ask Aria, the School Help Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0f1535; --blue:#2b3fd6; --blue-d:#1d2ca3; --sun:#ffc93c; --sun-d:#f2a900;
+    --paper:#f6f8ff; --card:#ffffff; --line:#dfe4f7; --muted:#5b6286; --ok:#1fae7a;
+    --display:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
+    --body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--body);color:var(--ink);background:var(--paper);line-height:1.55;min-height:100vh;
+    background-image:radial-gradient(circle at 12% 8%,rgba(255,201,60,.28),transparent 38%),radial-gradient(circle at 92% 90%,rgba(43,63,214,.14),transparent 40%);}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--sun-d);outline-offset:2px}
+
+  /* Top bar */
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1200px;margin:0 auto;padding:22px 28px}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+  .crest{width:44px;height:44px;border-radius:12px;background:var(--blue);display:grid;place-items:center;box-shadow:4px 4px 0 var(--sun)}
+  .crest svg{width:26px;height:26px}
+  .brand b{font-family:var(--display);font-size:1.2rem;letter-spacing:-.01em;display:block;line-height:1.1}
+  .brand small{color:var(--muted);font-size:.8rem}
+  nav{display:flex;gap:6px;flex-wrap:wrap}
+  nav a{text-decoration:none;font-weight:500;font-size:.95rem;padding:8px 14px;border-radius:999px;color:var(--muted)}
+  nav a:hover{background:#fff;color:var(--ink)}
+  nav a.cta{background:var(--ink);color:#fff}
+  nav a.cta:hover{background:var(--blue)}
+
+  /* Layout */
+  main{max-width:1200px;margin:0 auto;padding:12px 28px 56px;display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:start}
+  .intro{padding-top:28px}
+  .status{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);padding:6px 14px;border-radius:999px;font-size:.88rem;font-weight:500}
+  .status i{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(31,174,122,.6);animation:pulse 2s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(31,174,122,0)}100%{box-shadow:0 0 0 0 rgba(31,174,122,0)}}
+  h1{font-family:var(--display);font-weight:800;font-size:clamp(2.5rem,5.4vw,4.4rem);line-height:1.02;letter-spacing:-.035em;margin:22px 0 18px}
+  h1 span{background:linear-gradient(transparent 62%,var(--sun) 62% 92%,transparent 92%)}
+  .lead{font-size:1.1rem;color:var(--muted);max-width:46ch}
+
+  .topics{margin-top:34px;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .topic{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;display:flex;gap:12px;align-items:flex-start;transition:transform .15s,border-color .15s,box-shadow .15s}
+  .topic:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:0 8px 0 -4px var(--sun)}
+  .topic:focus-visible{outline:3px solid var(--sun-d);outline-offset:2px}
+  .topic .ico{font-size:1.5rem;line-height:1}
+  .topic b{display:block;font-family:var(--display);font-size:1.02rem}
+  .topic span{font-size:.86rem;color:var(--muted)}
+
+  .facts{display:flex;gap:28px;margin-top:34px;flex-wrap:wrap}
+  .facts div{border-left:4px solid var(--sun);padding-left:12px}
+  .facts b{font-family:var(--display);font-size:1.5rem;display:block;line-height:1.1}
+  .facts span{font-size:.85rem;color:var(--muted)}
+
+  /* Chat */
+  .chat{background:var(--card);border-radius:26px;border:1.5px solid var(--ink);box-shadow:10px 10px 0 var(--blue);display:flex;flex-direction:column;height:min(720px,calc(100vh - 120px));min-height:540px;overflow:hidden;position:sticky;top:20px}
+  .chat-head{display:flex;align-items:center;gap:14px;padding:16px 20px;background:var(--blue);color:#fff}
+  .avatar{width:46px;height:46px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font-size:1.5rem;border:2px solid #fff;flex:none}
+  .chat-head b{font-family:var(--display);font-size:1.12rem;display:block;line-height:1.2}
+  .chat-head small{opacity:.85;font-size:.82rem}
+  .chat-head button{margin-left:auto;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+  .chat-head button:hover{background:rgba(255,255,255,.3)}
+
+  .log{flex:1;overflow-y:auto;padding:22px 20px;display:flex;flex-direction:column;gap:14px;background:linear-gradient(var(--paper),#fff 30%);scroll-behavior:smooth}
+  .msg{max-width:84%;display:flex;flex-direction:column;gap:4px;animation:pop .22s ease-out}
+  @keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+  .msg .bubble{padding:12px 16px;border-radius:18px;font-size:.98rem;white-space:pre-line}
+  .msg time{font-size:.72rem;color:var(--muted);padding:0 6px}
+  .bot{align-self:flex-start}
+  .bot .bubble{background:#fff;border:1.5px solid var(--line);border-bottom-left-radius:4px}
+  .user{align-self:flex-end;align-items:flex-end}
+  .user .bubble{background:var(--ink);color:#fff;border-bottom-right-radius:4px}
+  .bubble b{font-weight:600}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .chip{background:#fff;border:1.5px solid var(--blue);color:var(--blue-d);border-radius:999px;padding:7px 14px;font:inherit;font-size:.88rem;font-weight:500;cursor:pointer;transition:background .15s,color .15s}
+  .chip:hover{background:var(--blue);color:#fff}
+
+  .typing{align-self:flex-start;background:#fff;border:1.5px solid var(--line);padding:14px 18px;border-radius:18px;border-bottom-left-radius:4px;display:flex;gap:5px}
+  .typing i{width:8px;height:8px;border-radius:50%;background:var(--blue);opacity:.4;animation:bounce 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes bounce{30%{transform:translateY(-6px);opacity:1}}
+
+  .composer{display:flex;gap:10px;padding:14px 16px;border-top:1.5px solid var(--line);background:#fff}
+  .composer input{flex:1;font:inherit;border:1.5px solid var(--line);border-radius:14px;padding:13px 16px;background:var(--paper);color:var(--ink)}
+  .composer input:focus{outline:none;border-color:var(--blue);background:#fff}
+  .composer button{background:var(--sun);color:var(--ink);border:1.5px solid var(--ink);border-radius:14px;padding:0 20px;font:inherit;font-weight:600;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+  .composer button:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+  .composer button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+
+  footer{max-width:1200px;margin:0 auto;padding:0 28px 36px;color:var(--muted);font-size:.85rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+  @media (max-width:960px){
+    main{grid-template-columns:1fr;gap:36px}
+    .chat{position:static;height:640px}
+    nav a:not(.cta){display:none}
+  }
+  @media (max-width:520px){
+    header,main,footer{padding-left:16px;padding-right:16px}
+    .topics{grid-template-columns:1fr}
+    .chat{box-shadow:6px 6px 0 var(--blue)}
+    .msg{max-width:92%}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="brand" href="#top" aria-label="Conversa AI home">
+    <div class="crest" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#ffc93c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></svg>
+    </div>
+    <div><b>Conversa AI</b><small>Learn. Lead. Belong.</small></div>
+  </a>
+  <nav aria-label="Main">
+    <a href="#top">Home</a>
+    <a href="#topics">Topics</a>
+    <a href="#footer">Contact</a>
+    <a class="cta" href="#chat">Ask Aria</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="intro">
+    <span class="status"><i></i> Aria is online and replies instantly</span>
+    <h1>Questions about school? <span>Ask Aria.</span></h1>
+    <p class="lead">Admissions, fees, timings, transport, exams and holidays. Get clear answers any time of day, without waiting for the office to open.</p>
+
+    <div class="topics" id="topics">
+      <button class="topic" data-q="How do I apply for admission?"><span class="ico">📝</span><div><b>Admissions</b><span>Apply, documents, age criteria</span></div></button>
+      <button class="topic" data-q="What are the school fees?"><span class="ico">💳</span><div><b>Fees</b><span>Structure and payment dates</span></div></button>
+      <button class="topic" data-q="What are the school timings?"><span class="ico">🕗</span><div><b>Timings</b><span>Classes, breaks, office hours</span></div></button>
+      <button class="topic" data-q="Tell me about school bus transport"><span class="ico">🚌</span><div><b>Transport</b><span>Routes, pickup, bus fees</span></div></button>
+      <button class="topic" data-q="When are the exams?"><span class="ico">📚</span><div><b>Exams</b><span>Schedule and results</span></div></button>
+      <button class="topic" data-q="When are the holidays?"><span class="ico">🏖️</span><div><b>Holidays</b><span>Calendar and vacations</span></div></button>
+    </div>
+
+    <div class="facts">
+      <div><b>1,800+</b><span>students</span></div>
+      <div><b>25:1</b><span>student to teacher ratio</span></div>
+      <div><b>24/7</b><span>answers from Aria</span></div>
+    </div>
+  </section>
+
+  <section class="chat" id="chat" aria-label="Chat with Aria">
+    <div class="chat-head">
+      <div class="avatar" aria-hidden="true">🎓</div>
+      <div><b>Aria</b><small>Conversa AI help desk assistant</small></div>
+      <button id="clear" type="button">New chat</button>
+    </div>
+    <div class="log" id="log" role="log" aria-live="polite"></div>
+    <form class="composer" id="form" autocomplete="off">
+      <input id="input" type="text" placeholder="Type your question, e.g. what are the fees?" aria-label="Type your question" maxlength="200">
+      <button type="submit">Send</button>
+    </form>
+  </section>
+</main>
+
+<footer id="footer">
+  <span>© <span id="year"></span> Conversa AI. Sample content for demonstration.</span>
+  <span>Office: +91 98765 43210 · office@conversa.ai</span>
+</footer>
+
+<script>
+/* ---------- Knowledge base: edit these answers for your school ---------- */
+const KB = [
+  { id:"greet", keys:["hello","hi","hey","good morning","good afternoon","namaste"],
+    a:"Hello! 👋 I’m Aria, the Conversa AI help desk. What would you like to know?",
+    next:["Admissions","Fees","Timings","Transport"] },
+  { id:"admission", keys:["admission","admissions","apply","enrol","enroll","enrolment","join","seat","register","registration"],
+    a:"<b>Admissions are open for Nursery to Class 11.</b>\n1. Fill in the online form on our website.\n2. Upload birth certificate, previous report card and address proof.\n3. Attend the interaction or entrance test on the date given.\n4. Pay the registration fee to confirm the seat.\n\nAge for Nursery: 3+ years as of 31 March.",
+    next:["Documents needed","Fees","Contact office"] },
+  { id:"docs", keys:["document","documents","certificate","papers","required"],
+    a:"<b>Documents needed for admission:</b>\n• Birth certificate\n• Previous class report card and transfer certificate\n• Address proof (Aadhaar or utility bill)\n• 4 passport size photos\n• Parent ID proof",
+    next:["Admissions","Fees"] },
+  { id:"fees", keys:["fee","fees","tuition","payment","pay","cost","charges","price","scholarship","discount"],
+    a:"<b>Annual fee overview</b>\n• Nursery to Class 5: ₹48,000\n• Class 6 to 8: ₹56,000\n• Class 9 to 12: ₹66,000\n\nFees are paid quarterly, by the 10th of April, July, October and January. You can pay online, by UPI or at the school office.\nSiblings get a 10% tuition discount. Merit scholarships are available from Class 6.",
+    next:["Transport","Admissions","Contact office"] },
+  { id:"timings", keys:["timing","timings","time","schedule","hours","start","open","close","period","office","reporting"],
+    a:"<b>School timings</b>\n• Classes: 8:00 AM to 2:30 PM (Monday to Friday)\n• Saturday: 8:00 AM to 12:30 PM (activities and clubs)\n• Lunch break: 11:30 AM to 12:10 PM\n• Office: 8:30 AM to 4:00 PM\n\nPlease arrive 10 minutes before the first bell.",
+    next:["Holidays","Transport"] },
+  { id:"transport", keys:["bus","transport","route","pickup","pick","drop","van","vehicle","commute"],
+    a:"<b>School transport</b>\nOur GPS-tracked buses cover 22 routes across the city, each with a trained attendant.\n• Bus fee: ₹2,500 to ₹4,000 per month based on distance\n• Pickup starts from 6:30 AM\n• Apply for a seat at the transport desk before the 15th of the month",
+    next:["Fees","Timings","Contact office"] },
+  { id:"exams", keys:["exam","exams","test","result","results","marks","assessment","report card","grade","syllabus","board"],
+    a:"<b>Exams and results</b>\n• Unit tests: August and January\n• Half-yearly exams: late September\n• Annual exams: March\n\nResults and report cards appear on the parent portal within 10 days of each exam. We follow the CBSE curriculum.",
+    next:["Holidays","Timings"] },
+  { id:"holidays", keys:["holiday","holidays","vacation","break","leave","diwali","summer","winter","calendar","off"],
+    a:"<b>Holiday calendar</b>\n• Autumn break: around Dussehra and Diwali (about 9 days)\n• Winter break: 25 December to 5 January\n• Summer vacation: mid-May to end of June\n\nThe full calendar is shared on the parent portal every April.",
+    next:["Exams","Timings"] },
+  { id:"uniform", keys:["uniform","dress","shoes","tie","books","stationery","bag"],
+    a:"<b>Uniform and books</b>\nUniforms, books and stationery are sold at the school store, open Monday to Saturday from 9:00 AM to 1:00 PM. Sports uniform is worn on Tuesday and Thursday.",
+    next:["Fees","Timings"] },
+  { id:"facilities", keys:["facility","facilities","lab","library","sports","playground","canteen","smart","computer","activities","clubs","music","art"],
+    a:"<b>Campus facilities</b>\n• Science, computer and robotics labs\n• Library with 18,000+ books\n• Football ground, basketball and indoor courts\n• Music, dance and art studios\n• Hygienic canteen with a weekly menu",
+    next:["Admissions","Timings"] },
+  { id:"contact", keys:["contact","phone","call","email","mail","address","location","where","reach","principal","teacher","meet"],
+    a:"<b>Contact the school</b>\n📞 +91 98765 43210\n✉️ office@conversa.ai\n📍 12 Lake Road, Sector 21\n\nTo meet the principal or a class teacher, please book a slot through the office between 9:00 AM and 1:00 PM.",
+    next:["Timings","Admissions"] },
+  { id:"thanks", keys:["thanks","thank","thank you","great","awesome","helpful"],
+    a:"You’re welcome! 😊 Ask me anything else about Conversa AI.",
+    next:["Admissions","Fees","Holidays"] }
+];
+
+const SHORTCUTS = {
+  "documents needed":"docs", "contact office":"contact",
+  "admissions":"admission", "fees":"fees", "timings":"timings",
+  "transport":"transport", "holidays":"holidays", "exams":"exams"
+};
+
+const FALLBACK = {
+  a:"I’m not sure about that one yet. 🤔 Try asking about admissions, fees, timings, transport, exams or holidays, or contact the office and they’ll help.",
+  next:["Admissions","Fees","Timings","Contact office"]
+};
+
+/* ---------- Matching ---------- */
+const norm = s => s.toLowerCase().replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();
+
+function findAnswer(text){
+  const q = norm(text);
+  if(SHORTCUTS[q]) return KB.find(k=>k.id===SHORTCUTS[q]);
+  const padded = " "+q+" ";
+  let best=null, bestScore=0;
+  for(const item of KB){
+    let score=0;
+    for(const key of item.keys){
+      if(padded.includes(" "+key+" ")) score += key.includes(" ")?3:2;
+      else if(key.length>4 && padded.includes(key)) score += 1;
+    }
+    if(score>bestScore){best=item;bestScore=score}
+  }
+  return best;
+}
+
+/* ---------- UI ---------- */
+const log=document.getElementById("log"), form=document.getElementById("form"), input=document.getElementById("input");
+document.getElementById("year").textContent=new Date().getFullYear();
+
+const clock=()=>new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+const scrollDown=()=>{log.scrollTop=log.scrollHeight};
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+function addMessage(html,who){
+  const m=document.createElement("div");
+  m.className="msg "+who;
+  m.innerHTML='<div class="bubble">'+html+'</div><time>'+clock()+'</time>';
+  log.appendChild(m); scrollDown(); return m;
+}
+
+function addChips(list){
+  const wrap=document.createElement("div");
+  wrap.className="chips";
+  list.forEach(t=>{
+    const b=document.createElement("button");
+    b.type="button"; b.className="chip"; b.textContent=t;
+    b.addEventListener("click",()=>{wrap.remove();send(t)});
+    wrap.appendChild(b);
+  });
+  log.lastElementChild.appendChild(wrap); scrollDown();
+}
+
+function clearChips(){document.querySelectorAll(".chips").forEach(c=>c.remove())}
+
+let busy=false;
+function send(text){
+  text=text.trim();
+  if(!text||busy) return;
+  busy=true; clearChips();
+  addMessage(esc(text),"user");
+
+  const dots=document.createElement("div");
+  dots.className="typing"; dots.innerHTML="<i></i><i></i><i></i>";
+  log.appendChild(dots); scrollDown();
+
+  const reply=findAnswer(text)||FALLBACK;
+  setTimeout(()=>{
+    dots.remove();
+    addMessage(reply.a,"bot");
+    addChips(reply.next);
+    busy=false; input.focus();
+  },550+Math.min(reply.a.length*3,700));
+}
+
+function startChat(){
+  log.innerHTML="";
+  addMessage("Hi, I’m <b>Aria</b>, the Conversa AI help desk. 🎓\nPick a topic below or type your question.","bot");
+  addChips(["Admissions","Fees","Timings","Transport","Exams","Holidays"]);
+}
+
+form.addEventListener("submit",e=>{e.preventDefault();const v=input.value;input.value="";send(v)});
+document.querySelectorAll(".topic").forEach(b=>b.addEventListener("click",()=>{
+  document.getElementById("chat").scrollIntoView({behavior:"smooth",block:"center"});
+  send(b.dataset.q);
+}));
+document.getElementById("clear").addEventListener("click",()=>{if(!busy)startChat()});
+
+startChat();
+</script>
+</body>
+</html>
